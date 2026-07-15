@@ -2,6 +2,21 @@
 
 Every assumption, decision, and blocked path, newest first. External claims cite primary sources.
 
+## 2026-07-15 — Phase 1 shipped: live-read pipeline green end-to-end
+Built by 4 parallel owner-agents + integration agent, verified by 3 adversarial critics (all sound; reports in the session workflow journal). 58/58 pure unit tests, 4/4 live-chain integration tests, `observe --once` streaming real ledger lines. Notable engineering decisions and critic-driven outcomes:
+- **Hardening (post-critic, supervisor-applied):** `computeSurface` now rejects non-finite/≤0 legs (`leg-a/b-invalid`) and non-finite costs (`costs-invalid`) instead of emitting NaN; `checkValidity` fires `*-clock-skew` reasons for future timestamps beyond 5s. Tests added (58 total).
+- **Deferred to Phase 2 (needs a types change):** validity/engine consumption of *pending* multiplier changes (`newUIMultiplier()`/`effectiveAt()`) — near a corporate action the engine should refuse to trade across `effectiveAt`. Recorded as a Phase 2 requirement.
+- **Live finding — `newUIMultiplier()`/`effectiveAt()` return current-multiplier/0 when nothing is scheduled** (they do NOT revert); `effectiveAt==0` maps to `pending=null`.
+- **Live finding — oracle cadence vs cap schedule:** the NVDA Chainlink feed is deviation-triggered (0.5%/24h heartbeat) and routinely goes 5–20+ min between writes in quiet periods, so with `oracle_max_age_s: 300` the v3↔v4 surface frequently reads `valid=no [oracle-stale]` mid-session (both valid and stale states were observed live). This is the signed cap working as designed. **Owner decision available:** raise `oracle_max_age_s` in cap_schedule.yaml if 300s proves too strict for signal generation; agents will not change it.
+- **Conservative cost model (documented in observe.ts):** LP fees are effectively double-counted (both in `lpFeePctTotal` and inside the quoter sims' `impactPctInclFee`) → net spread reads ~0.6pp worse than reality; acceptable for observe-only, refine at Phase 2/3. Gas uses a flat $0.02 fallback until an ETH/USD source is wired. Impact uses two buy-side sims as the round-trip proxy.
+- **Ledger semantics:** `v3.spot`/`v4.spot` are USDG per raw token; console shows per-share (÷ multiplier). Identical while multiplier = 1.0.
+
+## 2026-07-15 — Phase 1 stack: standalone TypeScript service (Hummingbot fork rejected)
+§1.6 decision (a) closed: **no Hummingbot fork.** The base repo was empty, all three connectors are bespoke, the Streamlit dashboard is deprecated, and viem (used for all Phase 0 verification) is TS-native — one language across core and the Phase 4 web app. Full rationale + module contract: `docs/architecture.md`. Gateway remains the §1.6(b) fallback for execution (Phase 3 decision). Condor-compatibility preserved by keeping Marian's future MCP-server surface clean.
+
+## 2026-07-15 — Tier A updates: keyed RPC supplied, wallet funded with USDG
+Owner supplied an Alchemy endpoint for chain 4663 (`robinhood-mainnet.g.alchemy.com`, key in the env file) — verified live (chainId 0x1237). Wallet now holds **5.783812 USDG** + 0.00489 ETH (verified via `balanceOf`/`eth_getBalance` on the keyed endpoint). Inventory is micro-scale: Phase 3 drills must size ≤ ~$5 notional (within cap_schedule's `drill_trade_notional_usd: 10`). Remaining Tier A: Robinhood MCP OAuth only.
+
 ## 2026-07-15 — Phase 0.3: asset = NVDA; venue = Uniswap v4 primary, v3 secondary
 Measured live (artifacts in `docs/evidence/2026-07-15/`, adversarially verified): NVDA has the best depth at every size ($1k costs 0.48% incl fee on v4-3000 vs SPY 0.54%, AAPL 0.77%, TSLA 0.85%), the only funded v3 pool (~$33.6k TVL), and the most holders (9,747). QQQ is untradeable at size. **Execution: v4 (Quoter/Universal Router) primary; v3 pinned pool as the rule-3 live cross-check.** Dead-end recorded: docs.uniswap.org 302-redirects to the app — deployment addresses came from developers.uniswap.org, corroborated by on-chain code + Blockscout verification + working calls.
 

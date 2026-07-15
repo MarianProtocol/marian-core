@@ -1,0 +1,25 @@
+{
+  "name": "marian-core",
+  "version": "0.1.0",
+  "description": "Marian — access to the spread. Live-first cross-venue engine on Robinhood Chain.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "observe": "tsx src/index.ts observe",
+    "observe:once": "tsx src/index.ts observe --once",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/spread.test.ts tests/validity.test.ts",
+    "test:live": "vitest run tests/live-read.test.ts"
+  },
+  "dependencies": {
+    "viem": "^2.21.0",
+    "yaml": "^2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

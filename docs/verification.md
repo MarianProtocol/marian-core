@@ -19,11 +19,17 @@ Every Phase 0+ claim with its evidence artifact. Build rule: a claim without an 
 | 11 | **Asset selected: NVDA** (depth at every size, two funded venues, most holders 9,747) | measured comparison | `config/assets.yaml` | CONFIRMED |
 | 12 | Trading EOA: 0.00790648 ETH (~$14.95), **zero USDG, zero tokens** — inventory gap before any swap | `eth_getBalance` + `balanceOf` ×6 | `rpc-verify/` | CONFIRMED to the exact wei |
 
+## 2026-07-15 (later) — Tier A closures
+
+| # | Claim | Method | Artifact |
+|---|---|---|---|
+| 13 | Keyed Alchemy RPC live for chain 4663 | `eth_chainId` = 0x1237 via `robinhood-mainnet.g.alchemy.com` | session log; key in env file (never committed) |
+| 14 | Wallet funded with USDG: 5.783812 USDG (raw 0x584104), ETH 0.00489 | `balanceOf` + `eth_getBalance` on keyed endpoint | session log, 2026-07-15 |
+
 ## Outstanding (blocked / human)
 
 - **MCP OAuth + `tools/list` capture** — owner completes near test time. ⚠️ Critic note: protected-resource metadata advertises `scopes_supported=["internal"]`; verify public clients can actually authorize.
-- **Keyed RPC** (Alchemy/QuickNode) before Phase 2 sustained observe runs.
 - **BVI definitive eligibility** — needs Base Prospectus / Final Terms (counsel); docs-level answer is "not restricted, not prohibited."
-- **Wallet inventory** — convert some ETH→USDG or deposit USDG before first Phase 3 micro-trade.
 - **Faucet** (testnet ETH) — browser-only; needed only if we exercise testnet paths.
 - Cap schedule owner/contact/date placeholders — fill before Phase 3.
+- Inventory note: 5.78 USDG supports observe + sub-$5 drills only; top up before larger Phase 3 round-trips.

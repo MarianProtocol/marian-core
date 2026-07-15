@@ -1,0 +1,23 @@
+{
+  "0": "package.json",
+  "1": "mcp.ts",
+  "2": "observe.ts",
+  "3": "types.ts",
+  "4": "uniswap.ts",
+  "5": "chain.ts",
+  "6": "compilerOptions",
+  "7": "measure.mjs",
+  "8": "verify.mjs",
+  "9": "Decisions & dead-ends",
+  "10": "config.ts",
+  "11": "Robinhood Chain — live verification findings",
+  "12": "verify.mjs",
+  "13": "v4check.mjs",
+  "14": "v4quotes.mjs",
+  "15": "IChainClient",
+  "16": "Architecture — cross-team contract (frozen; changes require a decisions.md entry)",
+  "17": "Robinhood Trading MCP — findings",
+  "18": "revert.mjs",
+  "19": "Verification ledger",
+  "20": "Marian"
+}
