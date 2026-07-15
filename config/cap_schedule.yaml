@@ -1,0 +1,66 @@
+# cap_schedule.yaml — Maiden risk limits (Tier A prerequisite, human-owned)
+# Defaults are deliberately conservative, anchored to ~$1,000 total trading inventory.
+# If you fund a different amount, keep the percentages and rescale the dollar figures.
+# Agents ENCODE these numbers; they never alter them. Changes require a signed edit here.
+
+meta:
+  version: 1
+  owner: "<NAME>"                    # the human with kill-switch + re-arm authority
+  owner_contact: "<phone/telegram>"  # reachable for re-auth and re-arm (rule 9)
+  signed_date: "<YYYY-MM-DD>"
+  reference_inventory_usd: 1000      # documentation anchor for the % figures below
+
+# ---- Trade sizing (rule 9: notional caps) ----
+sizing:
+  per_trade_notional_usd: 25         # 2.5% of inventory. Phase 3 drills run at 10.
+  drill_trade_notional_usd: 10       # first live drills / micro round-trips
+  per_day_notional_usd: 100          # 10% of inventory
+  per_day_trade_count: 10            # circuit breaker independent of notional
+  app_leg_day_trades_per_5d: 3       # PDT-safe default for a sub-$25k account;
+                                     # confirm actual treatment in Phase 0.1 before raising
+
+# ---- Drawdown halts (rule 9) ----
+drawdown:
+  max_daily_drawdown_pct: 5          # of inventory; auto-halt both legs, human re-arm
+  max_total_drawdown_pct: 10         # cumulative since last re-arm; hard stop pending review
+  never_raise_caps_in_drawdown: true
+
+# ---- Execution guards (chain leg) ----
+execution:
+  max_slippage_pct: 0.50             # default revert threshold per swap (thin pools)
+  slippage_hard_ceiling_pct: 1.00    # config UI may not exceed this
+  gas_budget_per_trade_usd: 0.50     # Orbit L2 is cents; this is a generous cap
+  gas_budget_per_day_usd: 5.00
+  skip_if_costs_exceed_gross_spread_pct: 50   # fees+gas+expected slippage vs gross edge
+
+# ---- Inventory (rule 4 + rule 9 drift limits) ----
+inventory:
+  target_split: 50/50                # cash leg vs asset leg, per venue
+  rebalance_trigger_drift_pct: 20    # deviation from target that queues a rebalance
+  hard_block_drift_pct: 35           # refuse any trade that worsens drift beyond this
+
+# ---- Position lifetime (rule 9 / Phase 2 convergence stop) ----
+position:
+  max_position_age_hours: 96         # covers a full weekend decoupling; then forced unwind
+  unwind_style: "best-available"     # accept the exit, log the loss, don't hope
+
+# ---- Signal validity (rule 9: stale-reference rejection) ----
+signal_validity:
+  app_quote_max_age_s: 10            # during any open session
+  pool_quote_max_age_s: 5            # re-read pool state immediately before execute
+  oracle_max_age_s: 300              # Chainlink feed timestamp during market hours
+  weekend_oracle_rule: "invalid"     # stale Friday close is not tradable evidence
+
+# ---- Kill switch & session loss (rule 9) ----
+kill_switch:
+  authority: ["<NAME>"]              # who may pull it (one tap, halts both legs,
+                                     # cancels open orders on surviving connections)
+  auto_freeze_on_session_loss: true  # MCP drop / RPC outage with exposure => freeze
+  re_arm_requires: ["human_action", "reconciliation_pass"]   # rule 11
+
+# ---- Cap-raise ladder (rule 1c: receipts before caps rise) ----
+escalation:
+  clean_round_trips_required: 10     # documented receipts at current caps
+  incident_free_days_required: 14
+  max_step_multiplier: 2             # caps may at most double per step
+  requires: ["all_rule9_drill_receipts", "owner_signoff"]

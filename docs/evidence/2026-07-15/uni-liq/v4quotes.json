@@ -1,0 +1,227 @@
+[
+  {
+    "ticker": "AAPL",
+    "fee": 500,
+    "usdg_in": 500,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "AAPL",
+    "fee": 500,
+    "usdg_in": 1000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "AAPL",
+    "fee": 500,
+    "usdg_in": 5000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "AAPL",
+    "fee": 3000,
+    "usdg_in": 500,
+    "token_out": 1.5678717367298343,
+    "token_out_raw": "1567871736729834238",
+    "spot_usdg_per_token": 317.19303949799524,
+    "impact_pct_incl_fee": 0.5363996567326557
+  },
+  {
+    "ticker": "AAPL",
+    "fee": 3000,
+    "usdg_in": 1000,
+    "token_out": 3.128325869030514,
+    "token_out_raw": "3128325869030514103",
+    "spot_usdg_per_token": 317.19303949799524,
+    "impact_pct_incl_fee": 0.7716809062003893
+  },
+  {
+    "ticker": "AAPL",
+    "fee": 3000,
+    "usdg_in": 5000,
+    "token_out": 15.3509247691045,
+    "token_out_raw": "15350924769104499922",
+    "spot_usdg_per_token": 317.19303949799524,
+    "impact_pct_incl_fee": 2.6158702676536527
+  },
+  {
+    "ticker": "AAPL",
+    "fee": 10000,
+    "usdg_in": 500,
+    "token_out": 1.5644588637786967,
+    "token_out_raw": "1564458863778696609",
+    "spot_usdg_per_token": 316.24008948972266,
+    "impact_pct_incl_fee": 1.051077783127019
+  },
+  {
+    "ticker": "AAPL",
+    "fee": 10000,
+    "usdg_in": 1000,
+    "token_out": 3.127304234956531,
+    "token_out_raw": "3127304234956531342",
+    "spot_usdg_per_token": 316.24008948972266,
+    "impact_pct_incl_fee": 1.1021028875757843
+  },
+  {
+    "ticker": "AAPL",
+    "fee": 10000,
+    "usdg_in": 5000,
+    "token_out": 15.572279771517612,
+    "token_out_raw": "15572279771517613190",
+    "spot_usdg_per_token": 316.24008948972266,
+    "impact_pct_incl_fee": 1.5084170299254462
+  },
+  {
+    "ticker": "NVDA",
+    "fee": 3000,
+    "usdg_in": 500,
+    "token_out": 2.348962285195797,
+    "token_out_raw": "2348962285195796886",
+    "spot_usdg_per_token": 211.98036088944187,
+    "impact_pct_incl_fee": 0.4132254137013791
+  },
+  {
+    "ticker": "NVDA",
+    "fee": 3000,
+    "usdg_in": 1000,
+    "token_out": 4.694765528005134,
+    "token_out_raw": "4694765528005134305",
+    "spot_usdg_per_token": 211.98036088944187,
+    "impact_pct_incl_fee": 0.4801909082160605
+  },
+  {
+    "ticker": "NVDA",
+    "fee": 3000,
+    "usdg_in": 5000,
+    "token_out": 23.316860690560073,
+    "token_out_raw": "23316860690560072575",
+    "spot_usdg_per_token": 211.98036088944187,
+    "impact_pct_incl_fee": 1.1456691201247038
+  },
+  {
+    "ticker": "NVDA",
+    "fee": 10000,
+    "usdg_in": 500,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "NVDA",
+    "fee": 10000,
+    "usdg_in": 1000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "NVDA",
+    "fee": 10000,
+    "usdg_in": 5000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "TSLA",
+    "fee": 3000,
+    "usdg_in": 500,
+    "token_out": 1.2505923576796656,
+    "token_out_raw": "1250592357679665647",
+    "spot_usdg_per_token": 397.35370722462585,
+    "impact_pct_incl_fee": 0.614498089839921
+  },
+  {
+    "ticker": "TSLA",
+    "fee": 3000,
+    "usdg_in": 1000,
+    "token_out": 2.4951381042801515,
+    "token_out_raw": "2495138104280151551",
+    "spot_usdg_per_token": 397.35370722462585,
+    "impact_pct_incl_fee": 0.8547624226856732
+  },
+  {
+    "ticker": "TSLA",
+    "fee": 3000,
+    "usdg_in": 5000,
+    "token_out": 12.23672769047563,
+    "token_out_raw": "12236727690475629993",
+    "spot_usdg_per_token": 397.35370722462585,
+    "impact_pct_incl_fee": 2.753817757825494
+  },
+  {
+    "ticker": "TSLA",
+    "fee": 10000,
+    "usdg_in": 500,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "TSLA",
+    "fee": 10000,
+    "usdg_in": 1000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "TSLA",
+    "fee": 10000,
+    "usdg_in": 5000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "SPY",
+    "fee": 3000,
+    "usdg_in": 500,
+    "token_out": 0.6587073551833931,
+    "token_out_raw": "658707355183393086",
+    "spot_usdg_per_token": 755.8598514960119,
+    "impact_pct_incl_fee": 0.42191126634996134
+  },
+  {
+    "ticker": "SPY",
+    "fee": 3000,
+    "usdg_in": 1000,
+    "token_out": 1.315805768065328,
+    "token_out_raw": "1315805768065327797",
+    "spot_usdg_per_token": 755.8598514960119,
+    "impact_pct_incl_fee": 0.543524755254543
+  },
+  {
+    "ticker": "SPY",
+    "fee": 3000,
+    "usdg_in": 5000,
+    "token_out": 6.514704797058406,
+    "token_out_raw": "6514704797058406176",
+    "spot_usdg_per_token": 755.8598514960119,
+    "impact_pct_incl_fee": 1.515923991101542
+  },
+  {
+    "ticker": "SPY",
+    "fee": 10000,
+    "usdg_in": 500,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "SPY",
+    "fee": 10000,
+    "usdg_in": 1000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "SPY",
+    "fee": 10000,
+    "usdg_in": 5000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "QQQ",
+    "fee": 10000,
+    "usdg_in": 500,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "QQQ",
+    "fee": 10000,
+    "usdg_in": 1000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  },
+  {
+    "ticker": "QQQ",
+    "fee": 10000,
+    "usdg_in": 5000,
+    "error": "The contract function \"quoteExactInputSingle\" reverted with the following signature:\n0x6190b2b0"
+  }
+]

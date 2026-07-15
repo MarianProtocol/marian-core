@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "usdg": {
+      "decimals": 6,
+      "symbol": "USDG"
+    }
+  },
+  "tokens": {
+    "AAPL": {
+      "address": "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9",
+      "decimals": 18,
+      "symbol": "AAPL"
+    },
+    "NVDA": {
+      "address": "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC",
+      "decimals": 18,
+      "symbol": "NVDA"
+    },
+    "TSLA": {
+      "address": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+      "decimals": 18,
+      "symbol": "TSLA"
+    },
+    "SPY": {
+      "address": "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C",
+      "decimals": 18,
+      "symbol": "SPY"
+    },
+    "QQQ": {
+      "address": "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68",
+      "decimals": 18,
+      "symbol": "QQQ"
+    }
+  },
+  "pools": {
+    "AAPL": [
+      {
+        "fee": 100,
+        "pool": null
+      },
+      {
+        "fee": 500,
+        "pool": null
+      },
+      {
+        "fee": 3000,
+        "pool": null
+      },
+      {
+        "fee": 10000,
+        "pool": null
+      }
+    ],
+    "NVDA": [
+      {
+        "fee": 100,
+        "pool": null
+      },
+      {
+        "fee": 500,
+        "pool": null
+      },
+      {
+        "fee": 3000,
+        "pool": "0xB944cec30Bd4175855215D767ADC81F39e5f7E2B",
+        "token0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "liquidity": "2855162145518691",
+        "sqrtPriceX96": "5441084307826889558363802005118008",
+        "tick": 222754,
+        "token_balance_raw": "47392969163965936276",
+        "usdg_balance_raw": "23602272519",
+        "stock_is_token0": false,
+        "price_usdg_per_token": 212.0255786144384,
+        "token_balance": 47.39296916396594,
+        "usdg_balance": 23602.272519,
+        "tvl_usdg_est": 33650.794228246115
+      },
+      {
+        "fee": 10000,
+        "pool": null
+      }
+    ],
+    "TSLA": [
+      {
+        "fee": 100,
+        "pool": null
+      },
+      {
+        "fee": 500,
+        "pool": null
+      },
+      {
+        "fee": 3000,
+        "pool": "0xf4ACdAEEB7022862A763C9B1B885e11191c889E3",
+        "token0": "0x322F0929c4625eD5bAd873c95208D54E1c003b2d",
+        "liquidity": "0",
+        "sqrtPriceX96": "1574004040266835820723800",
+        "tick": -216541,
+        "token_balance_raw": "5",
+        "usdg_balance_raw": "3",
+        "stock_is_token0": true,
+        "price_usdg_per_token": 394.6867237804462,
+        "token_balance": 5e-18,
+        "usdg_balance": 0.000003,
+        "tvl_usdg_est": 0.0000030000000019734335
+      },
+      {
+        "fee": 10000,
+        "pool": null
+      }
+    ],
+    "SPY": [
+      {
+        "fee": 100,
+        "pool": null
+      },
+      {
+        "fee": 500,
+        "pool": null
+      },
+      {
+        "fee": 3000,
+        "pool": null
+      },
+      {
+        "fee": 10000,
+        "pool": null
+      }
+    ],
+    "QQQ": [
+      {
+        "fee": 100,
+        "pool": null
+      },
+      {
+        "fee": 500,
+        "pool": null
+      },
+      {
+        "fee": 3000,
+        "pool": "0xEbD78dcfc8a6b3A696f1E191aD1ff321f9579f79",
+        "token0": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "liquidity": "90714240118277",
+        "sqrtPriceX96": "2956385578314760798955233210722559",
+        "tick": 210553,
+        "token_balance_raw": "413033068826862915",
+        "usdg_balance_raw": "169403361",
+        "stock_is_token0": false,
+        "price_usdg_per_token": 718.1861363265564,
+        "token_balance": 0.4130330688268629,
+        "usdg_balance": 169.403361,
+        "tvl_usdg_est": 466.0379848758653
+      },
+      {
+        "fee": 10000,
+        "pool": null
+      }
+    ]
+  },
+  "quotes": {
+    "AAPL": [],
+    "NVDA": [
+      {
+        "fee": 3000,
+        "usdg_in": 500,
+        "token_out": 2.323274014131723,
+        "token_out_raw": "2323274014131722914",
+        "ticks_crossed": 0,
+        "impact_pct_incl_fee": 1.4812965747665108,
+        "sqrtPriceX96_after": "5376615559021957485220105915011917"
+      },
+      {
+        "fee": 3000,
+        "usdg_in": 1000,
+        "token_out": 4.592138029020349,
+        "token_out_raw": "4592138029020348698",
+        "ticks_crossed": 0,
+        "impact_pct_incl_fee": 2.634927731959391,
+        "sqrtPriceX96_after": "5313656638395855502550623012921862"
+      },
+      {
+        "fee": 3000,
+        "usdg_in": 5000,
+        "token_out": 20.994010237074292,
+        "token_out_raw": "20994010237074292936",
+        "ticks_crossed": 0,
+        "impact_pct_incl_fee": 10.974656640937608,
+        "sqrtPriceX96_after": "4858519546137363811295602216016207"
+      }
+    ],
+    "TSLA": [
+      {
+        "fee": 3000,
+        "note": "zero liquidity, skipped"
+      }
+    ],
+    "SPY": [],
+    "QQQ": [
+      {
+        "fee": 3000,
+        "usdg_in": 500,
+        "token_out": 0.4114927646133525,
+        "token_out_raw": "411492764613352484",
+        "ticks_crossed": 2,
+        "impact_pct_incl_fee": 40.894320251200654,
+        "sqrtPriceX96_after": "4295128740"
+      },
+      {
+        "fee": 3000,
+        "usdg_in": 1000,
+        "token_out": 0.4114927646133525,
+        "token_out_raw": "411492764613352484",
+        "ticks_crossed": 2,
+        "impact_pct_incl_fee": 70.44716012560033,
+        "sqrtPriceX96_after": "4295128740"
+      },
+      {
+        "fee": 3000,
+        "usdg_in": 5000,
+        "token_out": 0.4114927646133525,
+        "token_out_raw": "411492764613352484",
+        "ticks_crossed": 2,
+        "impact_pct_incl_fee": 94.08943202512006,
+        "sqrtPriceX96_after": "4295128740"
+      }
+    ]
+  }
+}

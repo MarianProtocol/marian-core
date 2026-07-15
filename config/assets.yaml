@@ -1,0 +1,66 @@
+# config/assets.yaml — address-keyed asset registry (hard rule: whitelist by ADDRESS, never by symbol).
+# All measurements live 2026-07-15 (Phase 0.3), artifacts in docs/evidence/2026-07-15/.
+# Snapshots are documentation — the engine reads live values (uiMultiplier, feeds, liquidity) at runtime.
+
+meta:
+  chain_id: 4663
+  measured_at: "2026-07-15"
+  rpc_public: "https://rpc.mainnet.chain.robinhood.com"   # dev only; keyed provider before sustained runs
+
+quote_asset:
+  symbol: USDG
+  address: "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168"
+  decimals: 6              # VERIFIED LIVE — not 18. Quote-side math must use 6.
+
+base_assets:
+  weth:
+    address: "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73"
+
+selected:                  # Phase 0.3 pick — by measured depth, not popularity
+  symbol: NVDA
+  address: "0xd0601CE157Db5bdC3162BbaC2a2C8aF5320D9EEC"
+  decimals: 18
+  ui_multiplier_snapshot: "1000000000000000000"   # 1.0 on 2026-07-15 — read live via uiMultiplier() (0xa60bf13d)
+  oracle:
+    chainlink_feed_snapshot: "0x379EC4f7C378F34a1B47E4F3cbeBCbAC3E8E9F15"  # re-read Chainlink registry at runtime
+    feed_decimals: 8
+    heartbeat_s: 86400
+    deviation_pct: 0.5
+    cadence: "24/5 following market hours; paused on corporate actions (oraclePaused())"
+  pools:
+    uniswap_v4:            # PRIMARY execution venue — deepest measured liquidity on the chain
+      pool_id: "0x3bb34a44f1b2b5f32c034c38a53065a521a47b199700fa9bd19d60985ff24bf1"
+      fee: 3000
+      tick_spacing: 60
+      hooks: "0x0000000000000000000000000000000000000000"
+      liquidity_snapshot: "50837348673581719"
+      measured_depth:      # USDG in -> total cost vs spot, INCLUDING 0.30% LP fee
+        - { usdg_in: 500,  cost_pct: 0.41 }
+        - { usdg_in: 1000, cost_pct: 0.48 }
+        - { usdg_in: 5000, cost_pct: 1.15 }
+    uniswap_v3:            # SECONDARY — live cross-check (rule 3 redundancy) + intra-chain arb surface
+      pool: "0xB944cec30Bd4175855215D767ADC81F39e5f7E2B"
+      fee: 3000
+      tvl_usdg_est_snapshot: 33651
+      measured_depth:
+        - { usdg_in: 1000, cost_pct: 2.63 }
+        - { usdg_in: 5000, cost_pct: 10.97 }
+
+watchlist:                 # measured but not selected (2026-07-15)
+  SPY:  { address: "0x117cc2133c37B721F49dE2A7a74833232B3B4C0C", note: "runner-up: v4-3000 0.54% at $1k; no v3 pool" }
+  AAPL: { address: "0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9", note: "v4 0.77% at $1k; no v3 pool" }
+  TSLA: { address: "0x322F0929c4625eD5bAd873c95208D54E1c003b2d", note: "v4 0.85% at $1k; v3 pool exists but ZERO liquidity" }
+  QQQ:  { address: "0xD5f3879160bc7c32ebb4dC785F8a4F505888de68", note: "untradeable at size: v3 $466 dust, v4-10000 unquotable at $500" }
+
+venues:
+  uniswap:                 # source: developers.uniswap.org deployments pages (docs.uniswap.org redirects to app);
+                           # corroborated on-chain: bytecode present, factory Blockscout-verified, quoter calls succeed
+    v3_factory:          "0x1f7d7550b1b028f7571e69a784071f0205fd2efa"
+    v3_quoter_v2:        "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7"
+    swap_router_02:      "0xcaf681a66d020601342297493863e78c959e5cb2"
+    universal_router:    "0x8876789976decbfcbbbe364623c63652db8c0904"
+    v3_position_manager: "0x73991a25c818bf1f1128deaab1492d45638de0d3"
+    v4_pool_manager:     "0x8366a39cc670b4001a1121b8f6a443a643e40951"
+    v4_state_view:       "0xf3334192d15450cdd385c8b70e03f9a6bd9e673b"
+    v4_quoter:           "0x8dc178efb8111bb0973dd9d722ebeff267c98f94"
+    permit2:             "0x000000000022D473030F116dDEE9F6B43aC78BA3"

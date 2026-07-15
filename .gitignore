@@ -1,0 +1,20 @@
+# Secrets — never commit (Tier A rule: credentials live outside git)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Python
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+
+# Local state
+*.log
+.DS_Store
+graphify-out/cache/
+data/runtime/
