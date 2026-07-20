@@ -1,8 +1,9 @@
 // src/connectors/chain.ts — RobinhoodChainClient: live, read-only chain leg (docs/architecture.md).
 // ZERO MOCKS: every method hits the live chain. Errors surface; nothing is fabricated.
 // Phase 1 invariant 6: no wallet private key, no order paths — reads only.
-import { createPublicClient, defineChain, formatUnits, http, parseAbi } from 'viem'
+import { formatUnits, parseAbi } from 'viem'
 import { config, type Config } from '../config.js'
+import { makePublicClient, type MarianPublicClient } from './rpc.js'
 import type {
   ChainSnapshot,
   Hex,
@@ -38,7 +39,13 @@ function warnOnce(key: string, message: string): void {
 
 // ---- Chainlink reference-data-directory: runtime feed resolution, cached for the process ----
 const ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/
-const feedCache = new Map<string, Hex>() // key: `${rddUrl}::${symbol}` -> proxyAddress
+const feedCache = new Map<string, Hex>() // key: `${rddUrl}::${symbol}` -> proxyAddress (success)
+// Review finding #10: a hanging/erroring registry previously re-fetched (with a 5s timeout) on
+// EVERY snapshot, adding up to 5s of latency to each poll. Negative-cache the fallback decision
+// for a short TTL so a persistently-down registry costs one fetch per minute, not one per tick.
+// A recovered registry still wins within one TTL. Positive results remain cached for the process.
+const RDD_NEG_CACHE_MS = 60_000
+const feedNegCache = new Map<string, number>() // key -> unix ms after which we retry the fetch
 
 interface RddEntry {
   proxyAddress?: string
@@ -50,6 +57,12 @@ async function resolveFeedAddress(cfg: Config): Promise<Hex> {
   const cached = feedCache.get(key)
   if (cached) return cached
   const fallback = cfg.asset.oracle.chainlink_feed_snapshot
+  // Short-circuit while a recent failure is still cached — skip the fetch (and its 5s timeout).
+  const negUntil = feedNegCache.get(key)
+  if (negUntil !== undefined) {
+    if (Date.now() < negUntil) return fallback
+    feedNegCache.delete(key) // TTL elapsed — allow one more attempt to recover the registry value
+  }
   try {
     const res = await fetch(cfg.chainlinkRddUrl, { signal: AbortSignal.timeout(5000) })
     if (!res.ok) throw new Error(`registry HTTP ${res.status}`)
@@ -75,31 +88,24 @@ async function resolveFeedAddress(cfg: Config): Promise<Hex> {
     return feed
   } catch (err) {
     // Fall back to the snapshot address — the subsequent latestRoundData() is still a LIVE read;
-    // we never fabricate a reading. Failure is NOT cached so a recovered registry wins next poll.
+    // we never fabricate a reading. Negative-cache the failure for RDD_NEG_CACHE_MS so a hanging
+    // registry doesn't re-add fetch latency every poll; a recovery still wins after the TTL.
+    feedNegCache.set(key, Date.now() + RDD_NEG_CACHE_MS)
     const reason = err instanceof Error ? err.message : String(err)
     warnOnce(
       `rdd-fetch-failed:${key}`,
-      `Chainlink registry fetch failed (${reason}); falling back to snapshot feed ${fallback}`,
+      `Chainlink registry fetch failed (${reason}); falling back to snapshot feed ${fallback} ` +
+        `(negative-cached ${RDD_NEG_CACHE_MS / 1000}s)`,
     )
     return fallback
   }
 }
 
-function makePublicClient(cfg: Config) {
-  const chain = defineChain({
-    id: cfg.chainId, // 4663
-    name: 'Robinhood Chain',
-    nativeCurrency: { name: 'Ether', symbol: 'ETH', decimals: 18 },
-    rpcUrls: { default: { http: [cfg.rpcUrl] } },
-  })
-  // batch: the logical reads of one snapshot() travel as a single batched JSON-RPC
-  // HTTP request — as few round-trips as practical, polite to the keyed RPC.
-  return createPublicClient({ chain, transport: http(cfg.rpcUrl, { batch: true }) })
-}
-
 export class RobinhoodChainClient implements IChainClient {
   private readonly cfg: Config
-  private readonly client: ReturnType<typeof makePublicClient>
+  // Shared factory (src/connectors/rpc.ts): chain 4663 + batched transport, so one snapshot()'s
+  // reads coalesce into a single JSON-RPC request. Same client uniswap.ts now uses (finding #5).
+  private readonly client: MarianPublicClient
 
   constructor(cfg: Config = config) {
     this.cfg = cfg

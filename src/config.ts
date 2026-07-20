@@ -49,18 +49,49 @@ interface AssetsYaml {
   venues: { uniswap: Record<string, Hex> }
 }
 
-const assetsPath = resolve(repoRoot, 'config/assets.yaml')
-const capsPath = resolve(repoRoot, 'config/cap_schedule.yaml')
-const assets = parseYaml(readFileSync(assetsPath, 'utf8')) as AssetsYaml
-const caps = parseYaml(readFileSync(capsPath, 'utf8')) as {
-  sizing: { per_trade_notional_usd: number; drill_trade_notional_usd: number }
+// Full cap_schedule.yaml shape (human-owned risk limits; agents ENCODE these, never alter them).
+interface CapSchedule {
+  meta: { version: number; owner: string; owner_contact: string; signed_date: string; reference_inventory_usd: number }
+  sizing: {
+    per_trade_notional_usd: number
+    drill_trade_notional_usd: number
+    per_day_notional_usd: number
+    per_day_trade_count: number
+    app_leg_day_trades_per_5d: number
+  }
+  drawdown: { max_daily_drawdown_pct: number; max_total_drawdown_pct: number; never_raise_caps_in_drawdown: boolean }
+  execution: {
+    max_slippage_pct: number
+    slippage_hard_ceiling_pct: number
+    gas_budget_per_trade_usd: number
+    gas_budget_per_day_usd: number
+    skip_if_costs_exceed_gross_spread_pct: number
+  }
+  inventory: { target_split: string; rebalance_trigger_drift_pct: number; hard_block_drift_pct: number }
+  position: { max_position_age_hours: number; unwind_style: string }
   signal_validity: {
     app_quote_max_age_s: number
     pool_quote_max_age_s: number
     oracle_max_age_s: number
     weekend_oracle_rule: string
   }
+  kill_switch: { authority: string[]; auto_freeze_on_session_loss: boolean; re_arm_requires: string[] }
+  escalation: {
+    clean_round_trips_required: number
+    incident_free_days_required: number
+    max_step_multiplier: number
+    requires: string[]
+  }
 }
+
+const assetsPath = resolve(repoRoot, 'config/assets.yaml')
+const capsPath = resolve(repoRoot, 'config/cap_schedule.yaml')
+const assets = parseYaml(readFileSync(assetsPath, 'utf8')) as AssetsYaml
+const caps = parseYaml(readFileSync(capsPath, 'utf8')) as CapSchedule
+
+// App-leg mode: 'reference' (interim — real public equity data, ORDERS DISABLED, non-executable)
+// until the Robinhood account clears review and OAuth is provisioned; then 'live'.
+const appLegMode = (env('MARIAN_APP_LEG_MODE') ?? 'reference') as 'reference' | 'live'
 
 export const config = {
   chainId: assets.meta.chain_id,
@@ -72,6 +103,15 @@ export const config = {
   asset: assets.selected,
   uniswap: assets.venues.uniswap,
   caps,
+  appLegMode,
+  // Interim app-leg reference source (real, keyless public equity data). Yahoo v8 chart:
+  // `${baseUrl}/${symbol}` → .chart.result[0].meta.regularMarketPrice / regularMarketTime.
+  // Overridable so a second real provider can be swapped in; never a fixture.
+  referenceEquity: {
+    provider: env('MARIAN_REF_EQUITY_PROVIDER') ?? 'yahoo-v8',
+    baseUrl: env('MARIAN_REF_EQUITY_URL') ?? 'https://query1.finance.yahoo.com/v8/finance/chart',
+    symbol: assets.selected.symbol,
+  },
   // Chainlink registry — read at runtime per Robinhood docs; snapshot address is the fallback.
   chainlinkRddUrl: 'https://reference-data-directory.vercel.app/feeds-robinhood-mainnet.json',
   paths: { repoRoot, runtimeDataDir: resolve(repoRoot, 'data/runtime') },

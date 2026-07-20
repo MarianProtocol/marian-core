@@ -2,12 +2,17 @@
 // Live-measured anchors come from docs/evidence/2026-07-15/uni-liq/result.json
 // (real on-chain slot0 reads, Robinhood Chain id 4663, captured 2026-07-15).
 import { describe, expect, it } from 'vitest'
+import { BaseError, ExecutionRevertedError, HttpRequestError } from 'viem'
+import { classifySimError } from '../src/connectors/uniswap.js'
 import {
+  buyImpactPctInclFee,
   chainPricePerShare,
   computeSurface,
+  feeExclusiveImpactPct,
   grossSpreadPct,
   netSpreadPct,
   poolSpotUsdgPerToken,
+  sellImpactPctInclFee,
   sqrtPriceX96ToPrice,
 } from '../src/engine/spread.js'
 import type { CostInputs, ValidityResult } from '../src/types.js'
@@ -85,6 +90,110 @@ describe('poolSpotUsdgPerToken (orientation helper, 6/18 pools)', () => {
     expect(relErr(p0, 212)).toBeLessThan(1e-9)
     expect(relErr(p1, 212)).toBeLessThan(1e-9)
     expect(relErr(p0, p1)).toBeLessThan(1e-9)
+  })
+})
+
+describe('sqrtPrice consolidation (finding #7): the fn uniswap.ts now calls', () => {
+  // Both v3 and v4 quoters compute spot via poolSpotUsdgPerToken(sqrtPriceX96, usdgIsToken0) —
+  // the private sqrtPrice→price helper in uniswap.ts was deleted. This anchors that consolidated
+  // path to the exact live-measured v3 NVDA value so a regression in either copy is caught.
+  it('poolSpotUsdgPerToken(NVDA_V3_SQRT, true) == 212.0255786 (live-measured, USDG=token0)', () => {
+    const spot = poolSpotUsdgPerToken(NVDA_V3_SQRT, true)
+    expect(spot).toBeCloseTo(212.0255786, 6) // matches the live artifact to 6 decimal places
+    expect(relErr(spot, NVDA_V3_PRICE)).toBeLessThan(1e-12) // == sqrtPriceX96ToPrice(sqrt,6,18)
+  })
+
+  it('agrees with sqrtPriceX96ToPrice(sqrt, 6, 18) exactly (single tested definition)', () => {
+    expect(poolSpotUsdgPerToken(NVDA_V3_SQRT, true)).toBe(sqrtPriceX96ToPrice(NVDA_V3_SQRT, 6, 18))
+  })
+})
+
+describe('buy/sell impact helpers (fee-inclusive, same +cost sign) — finding #2 sell leg', () => {
+  it('buy impact: eff above spot is a positive cost; below spot is negative', () => {
+    expect(buyImpactPctInclFee(100.5, 100)).toBeCloseTo(0.5, 12) // paid 0.5% over spot -> cost
+    expect(buyImpactPctInclFee(99.5, 100)).toBeCloseTo(-0.5, 12) // paid under spot -> gain
+  })
+
+  it('sell impact: eff below spot is a positive cost; above spot is negative', () => {
+    expect(sellImpactPctInclFee(99.7, 100)).toBeCloseTo(0.3, 12) // received 0.3% under spot -> cost
+    expect(sellImpactPctInclFee(100.5, 100)).toBeCloseTo(-0.5, 12) // received over spot -> gain
+  })
+
+  it('a real round trip: buy-leg impact + sell-leg impact both positive so they simply add', () => {
+    // buy at 212 spot, effective 212.7 (paid up); sell at same spot, effective 211.3 (received down)
+    const buy = buyImpactPctInclFee(212.7, 212)
+    const sell = sellImpactPctInclFee(211.3, 212)
+    expect(buy).toBeGreaterThan(0)
+    expect(sell).toBeGreaterThan(0)
+    expect(buy + sell).toBeCloseTo((212.7 / 212 - 1) * 100 + (1 - 211.3 / 212) * 100, 12)
+  })
+
+  it('both throw on a non-positive / non-finite spot (a non-price cannot anchor impact)', () => {
+    expect(() => buyImpactPctInclFee(100, 0)).toThrow(/positive/)
+    expect(() => buyImpactPctInclFee(100, -1)).toThrow(/positive/)
+    expect(() => sellImpactPctInclFee(100, NaN)).toThrow(/positive/)
+    expect(() => sellImpactPctInclFee(100, 0)).toThrow(/positive/)
+  })
+})
+
+describe('feeExclusiveImpactPct (finding #1: strip the LP fee, keep it as the single fee term)', () => {
+  it('subtracts feePpm/1e4 (3000ppm = 0.30%): 0.48 incl-fee -> 0.18 pure impact', () => {
+    expect(feeExclusiveImpactPct(0.48, 3000)).toBeCloseTo(0.18, 12)
+  })
+
+  it('feePpm 0 is identity (nothing to strip)', () => {
+    expect(feeExclusiveImpactPct(0.42, 0)).toBe(0.42)
+  })
+
+  it('a sell-leg impact is stripped the same way (both sims are fee-inclusive)', () => {
+    // sell impact 0.35% incl a 0.30% fee -> 0.05% pure slippage
+    expect(feeExclusiveImpactPct(sellImpactPctInclFee(99.65, 100), 3000)).toBeCloseTo(0.05, 12)
+  })
+
+  it('a nearly-fee-only quote goes ~zero (no double-count left): 0.30 incl-fee, 3000ppm -> ~0', () => {
+    expect(feeExclusiveImpactPct(0.3, 3000)).toBeCloseTo(0, 12)
+  })
+
+  it('throws on negative / non-finite feePpm', () => {
+    expect(() => feeExclusiveImpactPct(0.4, -1)).toThrow(/feePpm/)
+    expect(() => feeExclusiveImpactPct(0.4, NaN)).toThrow(/feePpm/)
+  })
+})
+
+describe('classifySimError (finding #4: revert vs transport, no network)', () => {
+  it('a viem HttpRequestError (unreachable node) classifies as rpc-error', () => {
+    const e = new HttpRequestError({ url: 'http://127.0.0.1:1', body: {} })
+    expect(classifySimError(e)).toMatch(/^rpc-error: /)
+  })
+
+  it('an HttpRequestError buried in a BaseError cause chain is still rpc-error (walks the chain)', () => {
+    const wrapped = new BaseError('contract call failed', {
+      cause: new HttpRequestError({ url: 'http://127.0.0.1:1', body: {} }),
+    })
+    expect(classifySimError(wrapped)).toMatch(/^rpc-error: /)
+  })
+
+  it('a viem ExecutionRevertedError (node answered, call reverted) classifies as revert', () => {
+    const e = new ExecutionRevertedError({ message: 'execution reverted' })
+    expect(classifySimError(e)).toMatch(/^revert: /)
+  })
+
+  it('a BaseError whose message mentions revert but has no transport cause -> revert', () => {
+    expect(classifySimError(new BaseError('the call reverted for an unknown reason'))).toMatch(/^revert: /)
+  })
+
+  it('a BaseError that is neither clearly transport nor revert defaults to revert (call reached the node)', () => {
+    expect(classifySimError(new BaseError('some undecodable custom error'))).toMatch(/^revert: /)
+  })
+
+  it('a plain (non-viem) Error with a network-shaped message -> rpc-error', () => {
+    expect(classifySimError(new Error('fetch failed'))).toMatch(/^rpc-error: /)
+    expect(classifySimError(new TypeError('getaddrinfo ENOTFOUND bad.host'))).toMatch(/^rpc-error: /)
+  })
+
+  it('a plain Error mentioning revert -> revert; an unknown plain string -> rpc-error', () => {
+    expect(classifySimError(new Error('execution reverted: STF'))).toMatch(/^revert: /)
+    expect(classifySimError('mystery')).toMatch(/^rpc-error: /)
   })
 })
 

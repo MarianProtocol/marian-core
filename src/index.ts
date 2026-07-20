@@ -23,7 +23,12 @@ for (let i = 1; i < argv.length; i++) {
   } else if (arg === '--interval') {
     const raw = argv[++i]
     const ms = raw === undefined ? Number.NaN : Number(raw)
-    if (!Number.isFinite(ms) || ms < 0) usage(2)
+    // Floor 1000ms (politeness to the keyed RPC — no sub-second polling storm) and a sane
+    // ceiling of 1h; 0 and setTimeout-overflow values (>2^31-1) are rejected, not clamped.
+    if (!Number.isInteger(ms) || ms < 1000 || ms > 3_600_000) {
+      console.error('[marian] --interval must be an integer between 1000 and 3600000 (ms)')
+      usage(2)
+    }
     intervalMs = ms
   } else {
     usage(2)

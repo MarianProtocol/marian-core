@@ -73,8 +73,21 @@ describe('live read (Robinhood Chain via keyed RPC — may take ~30s)', () => {
         expect(line.multiplier).toBeGreaterThan(0)
         expect(line.v3?.spot).toBeGreaterThan(0)
         expect(line.v4?.spot).toBeGreaterThan(0)
-        expect(line.app.status).toBe('disconnected') // honest until MCP OAuth exists
         expect(line.quote_ccy).toBe('USDG')
+
+        // ---- #3/#6: per-venue simError + top-level gasUsd persisted (not dropped) ----
+        expect(line.v3).toHaveProperty('simError') // null OR a classified string, never absent
+        expect(line.v4).toHaveProperty('simError')
+        expect(typeof line.gasUsd).toBe('number') // round-trip gas used in the v3↔v4 net
+        expect(line.gasUsd!).toBeGreaterThan(0)
+
+        // ---- reference app leg: a REAL, NON-EXECUTABLE NVDA price (docs/decisions.md 2026-07-20) ----
+        expect(line.app.source).toBe('reference-feed') // NOT robinhood-mcp — provenance in the ledger
+        expect(line.app.executable).toBe(false) // reference is never tradable, no exceptions
+        expect(line.app.status).toBe('connected') // reference feed reachable → connected + priced
+        expect(line.app.price).not.toBeNull()
+        expect(line.app.price!).toBeGreaterThan(50) // a real NVDA-scale share price
+        expect(line.app.price!).toBeLessThan(5000)
 
         expect(line.surfaces.map((s) => s.surface)).toEqual(['app-v4', 'app-v3', 'v3-v4'])
         for (const s of line.surfaces) {
@@ -82,12 +95,12 @@ describe('live read (Robinhood Chain via keyed RPC — may take ~30s)', () => {
           expect(Array.isArray(s.reasons)).toBe(true)
         }
         const [appV4, appV3, v3v4] = line.surfaces
-        // App surfaces: invalid + null legs while the MCP app leg is disconnected.
+        // App surfaces: REAL gross numbers from the reference price, but forced non-executable —
+        // never valid/green while the price carries executable:false.
         for (const s of [appV4!, appV3!]) {
           expect(s.valid).toBe(false)
-          expect(s.grossPct).toBeNull()
-          expect(s.netPct).toBeNull()
-          expect(s.reasons).toContain('app-disconnected')
+          expect(s.reasons).toContain('app-reference-nonexecutable')
+          expect(typeof s.grossPct).toBe('number') // computed from the real reference price
         }
         // v3-v4: both legs live, so gross is always a number.
         expect(typeof v3v4!.grossPct).toBe('number')

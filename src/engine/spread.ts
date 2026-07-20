@@ -53,6 +53,54 @@ export function poolSpotUsdgPerToken(sqrtPriceX96: bigint, usdgIsToken0: boolean
 }
 
 /**
+ * BUY-leg price impact (USDG -> token), fee-INCLUSIVE, in percent.
+ * The effective price paid per token is above spot, so a positive result is a cost.
+ *   impact = (effPrice / spot - 1) * 100
+ * This is the single tested definition the v3/v4 quoters use to fill PoolQuoteSim.impactPctInclFee.
+ *
+ * @throws if spot is not a positive finite number (a non-price cannot anchor an impact).
+ */
+export function buyImpactPctInclFee(effPriceUsdgPerToken: number, spot: number): number {
+  if (!Number.isFinite(spot) || spot <= 0) {
+    throw new Error(`buyImpactPctInclFee: spot must be positive and finite, got ${spot}`)
+  }
+  return (effPriceUsdgPerToken / spot - 1) * 100
+}
+
+/**
+ * SELL-leg price impact (token -> USDG), fee-INCLUSIVE, in percent.
+ * The effective price received per token is below spot, so a positive result is a cost —
+ * the SAME sign convention as the buy leg, so the two legs' impacts simply add for a round trip.
+ *   impact = (1 - effPrice / spot) * 100
+ *
+ * @throws if spot is not a positive finite number.
+ */
+export function sellImpactPctInclFee(effPriceUsdgPerToken: number, spot: number): number {
+  if (!Number.isFinite(spot) || spot <= 0) {
+    throw new Error(`sellImpactPctInclFee: spot must be positive and finite, got ${spot}`)
+  }
+  return (1 - effPriceUsdgPerToken / spot) * 100
+}
+
+/**
+ * Strip the LP fee out of a fee-INCLUSIVE quoter impact, leaving pure price impact (slippage).
+ * Review finding #1: the v3<->v4 net double-counted the LP fee — it appeared BOTH in
+ * `lpFeePctTotal` AND inside each sim's `impactPctInclFee`. Keep `lpFeePctTotal` as the single
+ * fee term and feed the engine a fee-EXCLUSIVE impact per leg via this helper. feePpm is the
+ * pool's fee in parts-per-million (3000 = 0.30%), so the fee in percent is feePpm / 1e4.
+ *
+ * @param impactPctInclFee a PoolQuoteSim.impactPctInclFee (buy or sell — both are fee-inclusive)
+ * @param feePpm the pool's PoolQuote.feePpm (3000 = 0.30%)
+ * @throws if feePpm is negative or non-finite.
+ */
+export function feeExclusiveImpactPct(impactPctInclFee: number, feePpm: number): number {
+  if (!Number.isFinite(feePpm) || feePpm < 0) {
+    throw new Error(`feeExclusiveImpactPct: feePpm must be non-negative and finite, got ${feePpm}`)
+  }
+  return impactPctInclFee - feePpm / 1e4
+}
+
+/**
  * Architecture invariant 1: chain_price_per_share = pool_price_usdg_per_raw_token / uiMultiplier.
  * The Chainlink oracle already incorporates the split multiplier; raw AMM prices do not.
  *

@@ -62,7 +62,9 @@ v3 `getPool(token, USDG, fee)` across fees {100, 500, 3000, 10000} + v4 hookless
 | TSLA | exists, **zero liquidity** | 3000 + 10000 | 0.85% | 2.75% | 6,649 |
 | QQQ | $466 dust (drains at $500) | 10000 only (unquotable at $500) | — | — | 274 |
 
-**Selected: NVDA** (see `config/assets.yaml` + decision log). Best depth at every size; only asset with **two independently funded venues** (v3 + v4), whose spot prices measurably diverge (±0.02% observed, sign flips) — a live intra-chain arb surface that exists today for NVDA alone. Runner-up: SPY.
+**Selected: NVDA** (see `config/assets.yaml` + decision log). Best depth at every size; at selection time also the only asset with **two independently funded venues** (v3 + v4).
+
+> ⚠️ **Update 2026-07-20:** the NVDA **v3 pool was fully drained** (liquidity/balances → 0; the LP withdrew the whole ~$33.6k). The v3↔v4 intra-chain surface is therefore dark, and the v3 pinned-pool cross-check is gone. NVDA stays selected — its **v4** pool remains the deepest stock-token pool on the chain — but the live chain signal is now **v4 + the Chainlink oracle cross-check** (oracle↔v4), not v3↔v4. See `docs/decisions.md` 2026-07-20.
 
 ## Endpoint status probes
 

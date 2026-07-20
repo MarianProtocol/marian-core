@@ -246,6 +246,8 @@ export class RobinhoodMcpClient implements IMcpClient {
       ts: null,
       session: 'unknown',
       detail: this.detail,
+      source: 'none', // live Robinhood quotes require an authenticated session (not provisioned)
+      executable: false,
     }
   }
 

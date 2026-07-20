@@ -4,9 +4,12 @@
 
 > Robinhood Chain trades 24/7. The app follows market sessions. Prices decouple — deepest on weekends and holidays. Marian lets anyone see that gap live, and capture it where available.
 
-## Status: pre-alpha — Phase 1 complete (live-read pipeline)
+## Status: pre-alpha — Phase 2 (observe engine + honest app leg)
 
-`npm run observe` streams the live NVDA spread surfaces (app↔v4, app↔v3, v3↔v4) against Robinhood Chain mainnet — real oracle, real pools, real multiplier, JSONL signal ledger. The app leg reports honestly `disconnected` until the Robinhood MCP OAuth exists. Zero order paths in this codebase yet; the wallet private key is never loaded.
+`npm run observe` streams the live NVDA spread surfaces against Robinhood Chain mainnet — real oracle, real v3/v4 pools, real multiplier, JSONL signal ledger with in-band error markers, restart reconciliation, and capped-backoff resilience for long runs.
+
+The **app leg** is mode-switchable (`MARIAN_APP_LEG_MODE`): `reference` (default) serves **real** public NVDA equity data with session state from the real market clock — order paths hard-disabled, every quote tagged `source: reference-feed / executable: false`; `live` is the real Robinhood Trading MCP (once your account clears review and OAuth is done). No fabricated prices, no simulated fills. Zero order paths; the wallet private key is never loaded.
+
 
 Marian is **live-first with zero mocks**: every client speaks only to its live venue, and real order placement stays locked behind per-leg eligibility gates, live verification, and a drilled risk-control stack with hard caps. Until a leg's gate opens it runs **observe-only** on real data.
 

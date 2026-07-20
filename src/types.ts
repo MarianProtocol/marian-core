@@ -71,6 +71,12 @@ export interface AppQuote {
   ts: number | null // unix ms
   session: AppSession
   detail: string // human reason, e.g. 'MCP OAuth not provisioned (Phase 0.1 pending)'
+  // Provenance (2026-07-20): distinguishes an authenticated, tradable Robinhood quote from an
+  // interim reference-feed price. Nothing downstream may treat a non-executable price as a
+  // real Robinhood execution quote — the app-leg surfaces stay non-executable until source is
+  // 'robinhood-mcp' AND executable is true.
+  source: 'robinhood-mcp' | 'reference-feed' | 'none'
+  executable: boolean // true ONLY for an authenticated Robinhood quote in a tradable session
 }
 
 export interface McpToolMapping {
@@ -132,9 +138,21 @@ export interface LedgerLine {
   block: number
   oracle: { price: number; ageS: number; paused: boolean }
   multiplier: number
-  v3: { spot: number; sim: PoolQuoteSim | null } | null
-  v4: { spot: number; sim: PoolQuoteSim | null } | null
-  app: { status: string; session: AppSession }
+  // simError preserves WHY a sim is null (revert vs RPC/transport error vs zero-output) so a
+  // 72h ledger is analyzable after the fact — a null sim with no reason is not distinguishable.
+  v3: { spot: number; sim: PoolQuoteSim | null; simError: string | null } | null
+  v4: { spot: number; sim: PoolQuoteSim | null; simError: string | null } | null
+  app: {
+    status: string
+    session: AppSession
+    source: 'robinhood-mcp' | 'reference-feed' | 'none'
+    executable: boolean
+    price: number | null // app-leg price per share when available (reference or live)
+  }
+  gasUsd: number | null // estimated round-trip gas used in the net-spread cost (persisted, not dropped)
   surfaces: SpreadResult[]
   quote_ccy: 'USDG' // observe display treats USDG as 1 USD; marked so PnL can split later
+  // Non-null on a tick that failed mid-loop: records the gap in-band so a persistent fault is
+  // visible in the ledger itself, not only on stderr (continuous-run reliability).
+  error?: string
 }
